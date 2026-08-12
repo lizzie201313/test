@@ -1,0 +1,23 @@
+{
+  "name": "teachable-machine-web-app",
+  "version": "1.0.0",
+  "description": "A web app using Google's Teachable Machine model for real-time image classification",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "dev": "http-server -p 8000"
+  },
+  "keywords": [
+    "teachable-machine",
+    "tensorflow",
+    "machine-learning",
+    "image-classification",
+    "webcam",
+    "web-app"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.0"
+  }
+}

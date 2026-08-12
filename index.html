@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Focus Detector - Welcome</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFB366 0%, #FFCA99 25%, #D8BFD8 75%, #B19CD9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: gradientShift 15s ease infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .intro-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            width: 100%;
+            padding: 60px 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .intro-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        h1 {
+            color: #5a4a7a;
+            font-size: 42px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #FF8C42, #B19CD9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: #7a6a9a;
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: grid;
+            gap: 15px;
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            border-radius: 12px;
+            border-left: 4px solid #FFB366;
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            min-width: 40px;
+        }
+
+        .feature-text {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            color: white;
+            padding: 16px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 179, 102, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(177, 156, 217, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .description {
+            color: #999;
+            font-size: 14px;
+            margin-top: 25px;
+            line-height: 1.8;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="intro-container">
+        <div class="intro-icon">🎯</div>
+        
+        <h1>Study Focus Detector</h1>
+        
+        <p class="tagline">
+            An AI-powered application that detects and analyzes your study focus in real-time using computer vision.
+        </p>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📷</div>
+                <div class="feature-text"><strong>Live Camera Feed</strong> - Real-time analysis through your webcam</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-text"><strong>AI Detection</strong> - Advanced machine learning model for accurate predictions</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <div class="feature-text"><strong>Instant Feedback</strong> - Get immediate results with confidence scores</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🖼️</div>
+                <div class="feature-text"><strong>Image Analysis</strong> - Upload images for classification</div>
+            </div>
+        </div>
+
+        <p class="description">
+            Begin your journey to better focus monitoring. This application uses <span class="gradient-text">Google's Teachable Machine</span> and TensorFlow.js to provide you with intelligent insights about your study habits.
+        </p>
+
+        <button class="start-btn" onclick="goToDetector()">Start Now</button>
+    </div>
+
+    <script>
+        function goToDetector() {
+            window.location.href = 'timer.html';
+        }
+    </script>
+</body>
+</html>

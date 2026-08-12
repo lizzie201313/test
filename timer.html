@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Timer Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFB366 0%, #FFCA99 25%, #D8BFD8 75%, #B19CD9 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .timer-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+            width: 100%;
+            padding: 50px 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .timer-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        h1 {
+            color: #5a4a7a;
+            font-size: 36px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FF8C42, #B19CD9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #7a6a9a;
+            font-size: 14px;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .time-display {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.15), rgba(177, 156, 217, 0.15));
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #FFB366;
+        }
+
+        .time-label {
+            color: #7a6a9a;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .time-value {
+            font-size: 52px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF8C42, #B19CD9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .time-unit {
+            color: #999;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .slider-container {
+            margin-bottom: 35px;
+        }
+
+        .slider-label {
+            color: #7a6a9a;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .slider-track {
+            position: relative;
+            height: 8px;
+            background: linear-gradient(90deg, rgba(255, 179, 102, 0.2), rgba(177, 156, 217, 0.2));
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .slider-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FFB366, #B19CD9);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: transparent;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            margin: -10px 0;
+            position: relative;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 179, 102, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 16px rgba(177, 156, 217, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 179, 102, 0.4);
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 16px rgba(177, 156, 217, 0.5);
+        }
+
+        .time-presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .preset-btn {
+            padding: 12px;
+            border: 2px solid #FFB366;
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            color: #7a6a9a;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.25), rgba(177, 156, 217, 0.25));
+            transform: translateY(-2px);
+        }
+
+        .preset-btn.active {
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            color: white;
+            border-color: #FFB366;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .back-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #FFB366;
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            color: #FFB366;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.2), rgba(177, 156, 217, 0.2));
+            transform: translateX(-3px);
+        }
+
+        .start-btn {
+            flex: 2;
+            padding: 14px;
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 179, 102, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(177, 156, 217, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        .description-text {
+            color: #999;
+            font-size: 13px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-container">
+        <div class="timer-icon">⏱️</div>
+        
+        <h1>Study Timer</h1>
+        <p class="subtitle">Set Your Study Duration</p>
+
+        <div class="time-display">
+            <div class="time-label">Selected Duration</div>
+            <div class="time-value" id="displayTime">10</div>
+            <div class="time-unit">minutes</div>
+        </div>
+
+        <div class="slider-container">
+            <label class="slider-label">Duration Scale (10 - 180 minutes)</label>
+            <div class="slider-track">
+                <div class="slider-progress" id="sliderProgress"></div>
+            </div>
+            <input 
+                type="range" 
+                id="timerSlider" 
+                min="10" 
+                max="180" 
+                value="10" 
+                step="5"
+                oninput="updateTime()">
+        </div>
+
+        <div class="time-presets">
+            <button class="preset-btn" onclick="setTime(10)">10 min</button>
+            <button class="preset-btn" onclick="setTime(15)">15 min</button>
+            <button class="preset-btn" onclick="setTime(25)">25 min</button>
+            <button class="preset-btn" onclick="setTime(30)">30 min</button>
+            <button class="preset-btn" onclick="setTime(45)">45 min</button>
+            <button class="preset-btn" onclick="setTime(60)">1 hour</button>
+        </div>
+
+        <p class="description-text">
+            Choose how long you want to focus on your study session. The timer will help you maintain consistency and track your progress.
+        </p>
+
+        <div class="button-group">
+            <button class="back-btn" onclick="goBack()">← Back</button>
+            <button class="start-btn" onclick="startStudy()">Start Study</button>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('timerSlider');
+        const displayTime = document.getElementById('displayTime');
+        const sliderProgress = document.getElementById('sliderProgress');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        function updateTime() {
+            const value = slider.value;
+            displayTime.textContent = value;
+            
+            // Update slider progress
+            const percentage = ((value - 10) / (180 - 10)) * 100;
+            sliderProgress.style.width = percentage + '%';
+            
+            // Update active preset button
+            presetBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(value + ' min') || 
+                    (value == 60 && btn.textContent.includes('1 hour'))) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function setTime(minutes) {
+            slider.value = minutes;
+            updateTime();
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function startStudy() {
+            const duration = slider.value;
+            // Store the timer value in sessionStorage so detector can access it
+            sessionStorage.setItem('studyDuration', duration);
+            window.location.href = 'detector.html';
+        }
+
+        // Initialize
+        updateTime();
+    </script>
+</body>
+</html>

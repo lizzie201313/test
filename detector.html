@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Focus Detector</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFB366 0%, #FFCA99 25%, #D8BFD8 75%, #B19CD9 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #FF8C42, #B19CD9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            border-radius: 20px;
+            text-decoration: none;
+            color: #FFB366;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .back-link:hover {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.2), rgba(177, 156, 217, 0.2));
+            transform: translateX(-5px);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #7a6a9a;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        #webcam-container {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            border-radius: 15px;
+            border: 2px solid rgba(255, 179, 102, 0.2);
+            min-height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #webcam-container canvas,
+        #webcam-container video {
+            max-width: 100%;
+            max-height: 400px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FFB366, #B19CD9);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 179, 102, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(177, 156, 217, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.15), rgba(177, 156, 217, 0.15));
+            color: #7a6a9a;
+            width: 100%;
+            border: 2px solid #FFB366;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.25), rgba(177, 156, 217, 0.25));
+        }
+
+        #image-input {
+            display: none;
+        }
+
+        .predictions {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.1), rgba(177, 156, 217, 0.1));
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid rgba(255, 179, 102, 0.2);
+        }
+
+        .prediction-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+        }
+
+        .prediction-label {
+            width: 140px;
+            font-weight: bold;
+            color: #7a6a9a;
+        }
+
+        .prediction-bar-container {
+            flex: 1;
+            height: 12px;
+            background: rgba(255, 179, 102, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0 15px;
+        }
+
+        .prediction-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FFB366, #B19CD9);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .prediction-value {
+            width: 60px;
+            text-align: right;
+            font-weight: bold;
+            color: #FFB366;
+            font-size: 14px;
+        }
+
+        .status {
+            display: none;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .status.loading {
+            display: block;
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.2), rgba(177, 156, 217, 0.2));
+            color: #FF8C42;
+            border: 2px solid #FFB366;
+        }
+
+        .status.error {
+            display: block;
+            background: linear-gradient(135deg, rgba(255, 100, 100, 0.2), rgba(200, 50, 50, 0.2));
+            color: #c62828;
+            border: 2px solid #ff6b6b;
+        }
+
+        .status.success {
+            display: block;
+            background: linear-gradient(135deg, rgba(100, 200, 100, 0.2), rgba(50, 150, 50, 0.2));
+            color: #2e7d32;
+            border: 2px solid #66bb6a;
+        }
+
+        .image-preview {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255, 179, 102, 0.2);
+        }
+
+        .info-text {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .timer-info {
+            background: linear-gradient(135deg, rgba(255, 179, 102, 0.15), rgba(177, 156, 217, 0.15));
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #FFB366;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .timer-info-icon {
+            font-size: 24px;
+        }
+
+        .timer-info-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .timer-info-label {
+            color: #7a6a9a;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .timer-info-duration {
+            color: #FF8C42;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="timer.html" class="back-link">← Back to Timer</a>
+
+    <h1>🎯 Study Focus Detector</h1>
+
+    <div id="status" class="status"></div>
+
+    <div id="timerInfo" class="timer-info hidden">
+        <div class="timer-info-icon">⏱️</div>
+        <div class="timer-info-text">
+            <div class="timer-info-label">Study Duration</div>
+            <div class="timer-info-duration" id="timerDuration">10 minutes</div>
+        </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="section">
+
+        <div class="section-title">📷 Live Camera</div>
+
+        <div id="webcam-container">
+            <div style="color:#aaa;">
+                Click "Start Camera" to begin
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button
+                id="startButton"
+                class="btn-primary"
+                onclick="startWebcam()">
+                Start Camera
+            </button>
+
+            <button
+                id="stopButton"
+                class="btn-primary"
+                onclick="stopWebcam()"
+                disabled>
+                Stop Camera
+            </button>
+        </div>
+
+        <div class="info-text">
+            Your camera will be used to detect your study focus.
+        </div>
+
+    </div>
+
+    <!-- IMAGE UPLOAD -->
+
+    <div class="section">
+
+        <div class="section-title">🖼️ Upload Image</div>
+
+        <button
+            class="btn-secondary"
+            onclick="document.getElementById('image-input').click()">
+            Choose Image File
+        </button>
+
+        <input
+            type="file"
+            id="image-input"
+            accept="image/*">
+
+        <div
+            id="image-preview"
+            class="image-preview">
+        </div>
+
+    </div>
+
+    <!-- PREDICTIONS -->
+
+    <div
+        id="predictions"
+        class="predictions hidden">
+
+        <div style="font-weight:bold; margin-bottom:15px; color: #7a6a9a;">
+            Prediction Results
+        </div>
+
+        <div id="prediction-results"></div>
+
+    </div>
+
+</div>
+
+
+<!-- TensorFlow.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+
+<!-- Teachable Machine Image Library -->
+
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+<!-- Your JavaScript -->
+
+<script src="app.js"></script>
+
+</body>
+</html>
